@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Roblox 3D Mobile Universe - FULL VERSION</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; touch-action: none; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background: #222; color: #fff; font-family: monospace; position: relative; user-select: none; -webkit-user-select: none; }
+        #gameCanvas3D { width: 100%; height: 100%; display: none; }
+        #gameMenuStart { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #1e3c72, #2a5298); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+        .menu-title { font-size: 26px; font-weight: bold; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.4); margin-bottom: 5px; }
+        .game-card { flex: 1; background: rgba(255, 255, 255, 0.15); border: 2px solid #fff; border-radius: 12px; padding: 15px; pointer-events: auto; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .admin-card { border-color: #ff4757; background: rgba(255, 71, 87, 0.1); }
+        .admin-panel { position: absolute; top: 15px; left: 15px; z-index: 100; pointer-events: auto; background: rgba(255, 255, 255, 0.9); border: 2px solid #ff4757; padding: 10px; border-radius: 8px; width: 170px; max-height: 85%; overflow-y: auto; }
+        .admin-btn { width: 100%; background: #e74c3c; color: #fff; border: none; padding: 6px 0; font-size: 10px; font-weight: bold; border-radius: 4px; margin-bottom: 5px; cursor: pointer; text-align: center; }
+        .btn-fruit { background: #9b59b6; }
+        .left-bottom-hud { position: absolute; left: 15px; bottom: 15px; width: 210px; background: rgba(0,0,0,0.5); padding: 8px; border-radius: 6px; z-index: 10; border: 1px solid rgba(255,255,255,0.2); pointer-events: none; }
+        #gachaInteractBtn { position: absolute; top: 65%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, #f1c40f, #f39c12); color: #fff; padding: 12px 25px; font-size: 16px; font-weight: bold; border: 2px solid #fff; border-radius: 30px; z-index: 500; display: none; pointer-events: auto; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.08); } }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="gameMenuStart">
+        <div class="menu-title">ROBLOX MOBILE UNIVERSE</div>
+        <div class="game-card" onclick="launchGame('Blox Fruits', 'normal')">⚔️ Chơi Thường (Free)</div><br>
+        <div class="game-card admin-card" onclick="launchGame('Blox Fruits', 'admin')">👑 VIP ADMIN PANEL</div>
+    </div>
+    <div id="gameCanvas3D"></div>
+    <div class="admin-panel" id="uiAdminPanel" style="display:none;">
+        <div class="admin-btn" id="admGod">BẤT TỬ: OFF</div>
+        <div class="admin-btn" id="admMoney">+99,999 BELI</div>
+        <div class="admin-btn" id="admLevel">MAX LEVEL (300)</div>
+        <div class="admin-btn btn-fruit" id="admFruit1">🛠️ TRÁI ADMIN BẢN QUYỀN</div>
+        <div class="admin-btn btn-fruit" id="admFruit2">💰 TRÁI VÔ HẠN BELI</div>
+        <div class="admin-btn btn-fruit" id="admFruit3">☀️ SUN GOD NIKA</div>
+    </div>
+    <div class="left-bottom-hud" id="uiHUD" style="display:none;">
+        <div id="uiLevel">Cấp 1</div><div id="uiBeli">$0</div><div id="uiFruit">Trái: Chưa có</div>
+    </div>
+    <button id="gachaInteractBtn">🎲 GACHA TRÁI ÁC QUỶ ($5,000)</button>
+
+    <script>
+        let playerData = { level: 1, beli: 0, hasNika: false, isGodMode: false, currentFruit: "Chưa có", adminFruitType: 0, damage: 15 };
+        const scene = new THREE.Scene(); scene.background = new THREE.Color(0x00d2ff);
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1500);
+        const renderer = new THREE.WebGLRenderer({antialias:true});
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById("gameCanvas3D").appendChild(renderer.domElement);
+        
+        const playerMesh = new THREE.Mesh(new THREE.BoxGeometry(2,3,2), new THREE.MeshStandardMaterial({color: 0x34495e}));
+        playerMesh.position.set(0, 6, 15); scene.add(playerMesh);
+        
+        function launchGame(name, mode) {
+            document.getElementById("gameMenuStart").style.display = "none";
+            document.getElementById("gameCanvas3D").style.display = "block";
+            document.getElementById("uiHUD").style.display = "block";
+            if(mode === 'admin') document.getElementById("uiAdminPanel").style.display = "block";
+            animate();
+        }
+
+        function applyBuffs() {
+            if(playerData.hasNika) { playerMesh.material.color.setHex(0xffffff); playerData.damage = 100; }
+            else if(playerData.adminFruitType === 1) { playerMesh.material.color.setHex(0xff4757); playerData.damage = 150; }
+            else if(playerData.adminFruitType === 2) { playerMesh.material.color.setHex(0x2ecc71); playerData.damage = 30; }
+        }
+
+        document.getElementById("admLevel").onclick = () => { playerData.level = 300; };
+        document.getElementById("admFruit1").onclick = () => { playerData.adminFruitType = 1; applyBuffs(); };
+        document.getElementById("admFruit2").onclick = () => { playerData.adminFruitType = 2; applyBuffs(); };
+        document.getElementById("admFruit3").onclick = () => { playerData.hasNika = true; applyBuffs(); };
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if(playerData.adminFruitType === 2) playerData.beli += 1;
+            document.getElementById("uiLevel").innerText = (playerData.level >= 300) ? "Cấp 300 (MAX)" : "Cấp " + playerData.level;
+            document.getElementById("uiBeli").innerText = "$" + playerData.beli;
+            renderer.render(scene, camera);
+        }
+    </script>
+</body>
+</html>
